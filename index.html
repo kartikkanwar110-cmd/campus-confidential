@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#10171b;color:#e9e9df;font-family:system-ui,sans-serif}
+main{max-width:950px;margin:auto;padding:22px}
+header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #354147;padding-bottom:16px}
+.brand{font-weight:900;letter-spacing:2px;font-size:13px;color:#eac36c}
+button{font:inherit;cursor:pointer;transition:.2s}
+button:hover:not(:disabled){transform:translateY(-2px);border-color:#eac36c}
+button:disabled{opacity:.5;cursor:default}
+.reset{background:transparent;color:#bcc8ca;border:1px solid #48575e;border-radius:6px;padding:8px 14px;font-size:12px}
+.hero{position:relative;background:linear-gradient(120deg,#263b40,#172327);border:1px solid #3b5054;border-radius:15px;margin:20px 0;padding:24px;overflow:hidden}
+.hero h1{font-family:Georgia,serif;font-size:clamp(29px,5vw,47px);margin:9px 0;line-height:1.05}
+.hero p{color:#bccbca;max-width:75%;font-size:14px;line-height:1.6;margin-bottom:5px}
+.trophy{position:absolute;right:4%;top:23%;font-size:clamp(52px,11vw,110px);filter:grayscale(.3);transform:rotate(12deg);opacity:.8}
+.tag{font:11px monospace;letter-spacing:2px;color:#efc477}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:#192429;border:1px solid #303e44;border-radius:10px;padding:15px}
+.stat small{display:block;color:#91a7ae;font-size:10px;letter-spacing:1.3px;font-weight:700}
+.stat strong{display:block;font-size:23px;color:#f0ca7e;margin-top:6px}
+.layout{display:grid;grid-template-columns:1.25fr 1fr;gap:20px}
+h2{font-size:12px;letter-spacing:2px;color:#a8bdc2;margin:25px 0 13px}
+.locations{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.location{text-align:left;background:#1b292f;color:#f0f1eb;border:1px solid #35474e;border-radius:12px;padding:16px;min-height:125px}
+.location span{font-size:29px;display:block;margin-bottom:10px}
+.location b{display:block;font-size:14px}
+.location small{display:block;color:#9bb0b8;font-size:11px;margin-top:6px}
+.location.done{background:#1a302c;border-color:#365e50;opacity:1}
+.location.done small{color:#8ed3af}
+.book{background:#ede5ce;color:#34352f;min-height:250px;padding:19px;border-radius:4px;box-shadow:4px 5px 0 #6c6757;background-image:repeating-linear-gradient(transparent,transparent 27px,#b6b09d55 28px);font-family:Georgia,serif}
+.book h3{font-size:21px;margin:0 0 15px;border-bottom:2px solid #827b68;padding-bottom:10px}
+.clue{padding:9px 0;font-size:14px;line-height:1.5;border-bottom:1px dashed #b7af98}
+.clue b{display:block;font: bold 10px monospace;color:#8d4938;letter-spacing:1px;margin-bottom:3px}
+.empty{color:#797765;font-style:italic;line-height:1.7}
+.suspects{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.suspect{background:#1b272d;border:1px solid #37474f;border-radius:10px;color:white;padding:15px 5px;text-align:center}
+.suspect span{display:block;font-size:36px;margin-bottom:8px}
+.suspect small{display:block;color:#9eafb6;margin-top:5px;font-size:11px}
+.selected{border-color:#f4c774;background:#3e3626;box-shadow:inset 0 0 0 1px #eac36c}
+select{width:100%;padding:13px;background:#1a272c;color:white;border:1px solid #465860;border-radius:8px;font:inherit;font-size:14px}
+.submit{width:100%;margin-top:15px;background:#ebc274;color:#24251f;border:0;border-radius:8px;font-weight:800;padding:15px}
+.note{font-size:12px;color:#91a7ae;line-height:1.5}
+#result{margin-top:15px;padding:18px;border-radius:10px;line-height:1.65;font-size:14px}
+.win{background:#193e32;border:1px solid #458365;color:#b7f5ce}
+.lose{background:#402729;border:1px solid #82474b;color:#ffc3bf}
+footer{text-align:center;color:#718891;font-size:11px;letter-spacing:1.5px;padding:30px 0 10px}
+@media(max-width:620px){main{padding:14px}.layout{grid-template-columns:1fr;gap:0}.hero{padding:18px}.hero p{max-width:78%}.stat{padding:11px}.stat strong{font-size:19px}.stat small{font-size:9px}.book{min-height:160px}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand">◈ CAMPUS CONFIDENTIAL</div><button class="reset" onclick="start()">↻ New case</button></header>
+<section class="hero">
+<div class="tag" id="caseNumber">CASE 001 • OPEN</div>
+<h1>The Missing<br> Trophy</h1>
+<p>The badminton finals begin at 6 PM. The championship trophy has vanished. Find who took it and where they hid it.</p>
+<div class="trophy">🏆</div>
+</section>
+<div class="stats">
+<div class="stat"><small>CAMPUS TIME</small><strong id="time">4:00 PM</strong></div>
+<div class="stat"><small>VISITS LEFT</small><strong id="moves">4 / 4</strong></div>
+<div class="stat"><small>EVIDENCE</small><strong id="count">0</strong></div>
+</div>
+<div class="layout">
+<div>
+<h2>01 / EXPLORE CAMPUS</h2>
+<div class="locations" id="locations"></div>
+<p class="note">Each investigation takes 30 minutes. You can visit only four locations. Choose carefully.</p>
+</div>
+<div>
+<h2>02 / DETECTIVE'S NOTEBOOK</h2>
+<div class="book"><h3>Evidence log</h3><div id="evidence"></div></div>
+</div>
+</div>
+<h2>03 / WHO TOOK THE TROPHY?</h2>
+<div class="suspects" id="suspects"></div>
+<h2>04 / WHERE IS IT HIDDEN?</h2>
+<select id="hiding">
+<option value="">Choose a hiding place</option>
+<option value="0">Hostel locker</option>
+<option value="1">Library storeroom</option>
+<option value="2">Sports equipment room</option>
+</select>
+<button class="submit" id="submit" onclick="accuse()">Submit final accusation →</button>
+<p class="note" id="message">You have one chance to solve the case. All evidence is truthful.</p>
+<div id="result" hidden></div>
+<footer>FICTIONAL CAMPUS • DETECTIVE MODE • V1.0</footer>
+</main>
+<script>
+const people=[
+{name:"Arjun",role:"Team captain",icon:"👨‍🎓"},
+{name:"Riya",role:"Event manager",icon:"👩‍💼"},
+{name:"Kabir",role:"Photographer",icon:"🧑‍🎨"}
+];
+const places=["Hostel locker","Library storeroom","Sports equipment room"];
+const locations=[
+["🏸","Badminton court","Inspect the scene"],
+["📚","Central library","Check entry records"],
+["☕","Campus canteen","Interview a witness"],
+["🏢","Hostel block","Inspect the lockers"],
+["📷","Security office","Review camera footage"],
+["🎓","Auditorium","Question the volunteers"]
+];
+const $=id=>document.getElementById(id);
+let culprit,hidden,selected,visited,clues,finished,caseNo=0;
+function random(){return Math.floor(Math.random()*3)}
+function shuffle(a){
+ for(let i=a.length-1;i>0;i--){
+ let j=Math.floor(Math.random()*(i+1));
+ [a[i],a[j]]=[a[j],a[i]];
+ }
+ return a;
+}
+function start(){
+ caseNo++;
+ culprit=random();hidden=random();selected=-1;
+ visited=[];finished=false;
+ const innocent=shuffle([0,1,2].filter(i=>i!==culprit));
+ const clear=shuffle([0,1,2].filter(i=>i!==hidden));
+ const a=people[innocent[0]].name,b=people[innocent[1]].name;
+ clues=[
+ `The umpire confirms ${a} was on court when the trophy disappeared.`,
+ `The inventory team checked the ${places[clear[0]].toLowerCase()}. No trophy was found.`,
+ `A live video shows ${b} in the canteen throughout the incident.`,
+ `The search team ruled out the ${places[clear[1]].toLowerCase()}.`,
+ `Camera footage clears ${a}. A separate search also rules out the ${places[clear[1]].toLowerCase()}.`,
+ `The volunteers confirm ${b} has an alibi. They also searched the ${places[clear[0]].toLowerCase()} without finding the trophy.`
+ ];
+ $("caseNumber").textContent="CASE "+String(caseNo).padStart(3,"0")+" • OPEN";
+ $("hiding").value="";$("hiding").disabled=false;
+ $("result").hidden=true;$("submit").disabled=false;
+ $("message").textContent="You have one chance to solve the case. All evidence is truthful.";
+ render();
+}
+function render(){
+ $("moves").textContent=(4-visited.length)+" / 4";
+ const mins=240+visited.length*30;
+ $("time").textContent=Math.floor(mins/60)+":"+String(mins%60).padStart(2,"0")+" PM";
+ $("count").textContent=visited.length;
+ $("locations").innerHTML=locations.map((l,i)=>{
+ const done=visited.includes(i);
+ return `<button class="location ${done?"done":""}" onclick="visit(${i})" ${done||visited.length>=4||finished?"disabled":""}><span>${l[0]}</span><b>${l[1]}</b><small>${done?"✓ Investigated":l[2]}</small></button>`;
+ }).join("");
+ $("evidence").innerHTML=visited.length?visited.map(i=>`<div class="clue"><b>${locations[i][1].toUpperCase()}</b>${clues[i]}</div>`).join(""):'<div class="empty">No evidence yet.<br>Visit a campus location to begin your investigation.<br><br>Look for alibis and hiding places that have been ruled out.</div>';
+ $("suspects").innerHTML=people.map((p,i)=>`<button class="suspect ${selected===i?"selected":""}" onclick="choose(${i})" ${finished?"disabled":""}><span>${p.icon}</span><b>${p.name}</b><small>${p.role}</small></button>`).join("");
+}
+function visit(i){
+ if(finished||visited.includes(i)||visited.length>=4)return;
+ visited.push(i);render();
+ if(visited.length===4)$("message").textContent="Time's up! Review your evidence and make your accusation.";
+}
+function choose(i){if(!finished){selected=i;render()}}
+function accuse(){
+ if(finished)return;
+ if(selected<0||$("hiding").value===""){
+ $("message").textContent="Select a suspect and a hiding place first.";return;
+ }
+ finished=true;
+ const correct=selected===culprit&&Number($("hiding").value)===hidden;
+ const score=correct?100+(4-visited.length)*25:0;
+ $("result").hidden=false;
+ $("result").className=correct?"win":"lose";
+ $("result").innerHTML=`<strong>${correct?"🏆 CASE SOLVED!":"CASE UNSOLVED"}</strong><br>${people[culprit].name} took the trophy and hid it in the ${places[hidden].toLowerCase()}.<br>Detective score: ${score} points.<br><button class="reset" style="margin-top:12px;color:inherit" onclick="start()">Investigate a new case →</button>`;
+ $("caseNumber").textContent="CASE "+String(caseNo).padStart(3,"0")+" • CLOSED";
+ $("submit").disabled=true;$("hiding").disabled=true;
+ render();
+ $("result").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+start();
+</script>
+</body>
+</html>
